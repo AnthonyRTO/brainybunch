@@ -350,18 +350,24 @@ span.live-logo-tap { cursor: default; }
   -webkit-user-drag: none;
 }
 
-.live-logo-title-wrap {
-  position: relative;
-  width: 100%;
-}
-
+/* Wordmark: as wide as the face grid (77% of the logo) and centred under it */
 .live-logo-title {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 666 / 130;
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  width: 77%;
+  font-family: var(--font-chewy), 'Chewy', system-ui, sans-serif;
+  font-size: calc(var(--logo-w) * 0.149);
+  line-height: 1;
+  color: #F26B2A;
+  white-space: nowrap;
   user-select: none;
 }
+
+.live-logo-letter,
+.live-logo-space { display: inline-block; }
+
+.live-logo-space { width: 0.22em; }
 
 /* idle: each face takes a turn doing a little hop */
 @keyframes face-hop {
@@ -409,28 +415,20 @@ span.live-logo-tap { cursor: default; }
 
 .live-logo.ll-intro .live-logo-title { animation: title-slam 0.6s cubic-bezier(.2, .8, .3, 1) 1.85s both; }
 
-@keyframes glint {
-  from { transform: translateX(-120%) skewX(-20deg); }
-  to { transform: translateX(220%) skewX(-20deg); }
+/* chrome shine sweeps across the letters one after another */
+@keyframes letter-shine {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
 }
 
-.live-logo-glint {
-  position: absolute;
-  inset: 0;
-  -webkit-mask: url(/intro/title.webp) center / 100% 100% no-repeat;
-  mask: url(/intro/title.webp) center / 100% 100% no-repeat;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.live-logo-glint::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 35%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), transparent);
-  animation: glint 0.7s ease-in-out 2.5s both;
+.live-logo.ll-intro .live-logo-letter {
+  color: transparent;
+  background: linear-gradient(100deg, #F26B2A 0 42%, #FFF6E0 50%, #F26B2A 58% 100%);
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: letter-shine 0.45s ease-in-out both;
 }
 
 /* ===== 80s intro ===== */

@@ -11,6 +11,15 @@ import { useMusic } from '@/context/MusicContext';
 // Pop-in order: corners, then edges, then the centre face last.
 const POP_ORDER = [0, 4, 1, 5, 8, 6, 2, 7, 3];
 
+// The wordmark is set in Chewy (the logo's own typeface). Each letter gets a
+// small tilt and lift to keep the hand-made bounce of the original artwork.
+const TITLE = 'Brainy Bunch';
+const BOUNCE: Array<[number, number]> = [
+  [-7, 0.02], [-3, -0.03], [3, 0.01], [-4, -0.02], [5, 0.02], [-2, -0.02],
+  [0, 0],
+  [-6, -0.03], [3, 0.02], [-3, -0.02], [4, 0.01], [-5, -0.02],
+];
+
 interface Props {
   mode: 'intro' | 'idle';
   className?: string;
@@ -55,11 +64,20 @@ export default function LiveLogo({ mode, className = '', width = '240px' }: Prop
           );
         })}
       </div>
-      <div className="live-logo-title-wrap">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/intro/title.webp" alt="" draggable={false} className="live-logo-title" />
-        {mode === 'intro' && <span aria-hidden="true" className="live-logo-glint" />}
-      </div>
+      <span aria-hidden="true" className="live-logo-title">
+        {TITLE.split('').map((ch, i) => (
+          <span
+            key={i}
+            className={ch === ' ' ? 'live-logo-space' : 'live-logo-letter'}
+            style={{
+              transform: `translateY(${BOUNCE[i][1]}em) rotate(${BOUNCE[i][0]}deg)`,
+              animationDelay: `${2.5 + i * 0.045}s`,
+            }}
+          >
+            {ch === ' ' ? '\u00A0' : ch}
+          </span>
+        ))}
+      </span>
     </div>
   );
 }

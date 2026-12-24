@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bungee, DM_Sans } from "next/font/google";
+import { Bungee, Chewy, DM_Sans } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
 import "./globals.css";
 import { GameProvider } from "@/context/GameContext";
@@ -8,6 +8,12 @@ import MusicToggle from "@/components/MusicToggle";
 
 const bungee = Bungee({
   variable: "--font-bungee",
+  weight: "400",
+  subsets: ["latin"],
+});
+
+const chewy = Chewy({
+  variable: "--font-chewy",
   weight: "400",
   subsets: ["latin"],
 });
@@ -74,7 +80,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${bungee.variable} ${dmSans.variable} antialiased`}
+        className={`${bungee.variable} ${chewy.variable} ${dmSans.variable} antialiased`}
       >
         <MusicProvider>
           <GameProvider>
