@@ -1,16 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Bungee, DM_Sans } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
 import "./globals.css";
 import { GameProvider } from "@/context/GameContext";
+import { MusicProvider } from "@/context/MusicContext";
+import MusicToggle from "@/components/MusicToggle";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const bungee = Bungee({
+  variable: "--font-bungee",
+  weight: "400",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
+  weight: ["400", "500", "700"],
   subsets: ["latin"],
 });
 
@@ -56,6 +60,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  themeColor: "#241037",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
@@ -69,11 +74,14 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${bungee.variable} ${dmSans.variable} antialiased`}
       >
-        <GameProvider>
-          {children}
-        </GameProvider>
+        <MusicProvider>
+          <GameProvider>
+            {children}
+          </GameProvider>
+          <MusicToggle />
+        </MusicProvider>
         <Analytics />
       </body>
     </html>

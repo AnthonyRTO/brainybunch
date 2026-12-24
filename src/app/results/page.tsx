@@ -85,7 +85,7 @@ function ResultsContent() {
   }
 
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center px-4 py-8">
+    <main className="min-h-screen flex flex-col items-center justify-center px-4 pt-16 pb-8">
       {/* Confetti Effect (CSS-based) */}
       {showConfetti && (
         <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
@@ -158,7 +158,7 @@ function ResultsContent() {
                 teamWinner === 'red' ? 'text-team-red' : 'text-team-blue'
               }`}
             >
-              Team {teamWinner === 'red' ? 'Red' : 'Blue'} Wins!
+              Team {teamWinner === 'red' ? 'Sunset' : 'Teal'} Wins!
             </h1>
             {isTeamWinner ? (
               <p className="text-success text-lg">Congratulations, you won!</p>
@@ -216,7 +216,7 @@ function ResultsContent() {
               teamWinner === 'red' ? 'border-team-red bg-team-red/10 scale-105' : ''
             }`}
           >
-            <div className="text-xs text-white/50 uppercase mb-1">Team Red</div>
+            <div className="text-xs text-white/50 uppercase mb-1">Team Sunset</div>
             <div className="text-4xl font-black text-team-red mb-2">
               {Math.floor(teamScores.red)}
             </div>
@@ -247,7 +247,7 @@ function ResultsContent() {
               teamWinner === 'blue' ? 'border-team-blue bg-team-blue/10 scale-105' : ''
             }`}
           >
-            <div className="text-xs text-white/50 uppercase mb-1">Team Blue</div>
+            <div className="text-xs text-white/50 uppercase mb-1">Team Teal</div>
             <div className="text-4xl font-black text-team-blue mb-2">
               {Math.floor(teamScores.blue)}
             </div>

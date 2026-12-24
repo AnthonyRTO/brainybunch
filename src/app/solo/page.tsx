@@ -3,7 +3,9 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useGame } from '@/context/GameContext';
-import { GENRES, Genre } from '@/types/game';
+import { Genre } from '@/types/game';
+import CategoryPicker from '@/components/CategoryPicker';
+import { getGenre } from '@/lib/channels';
 
 export default function SoloPage() {
   const router = useRouter();
@@ -81,44 +83,23 @@ export default function SoloPage() {
   }
 
   return (
-    <main className="min-h-screen flex flex-col px-4 py-6 pb-8">
+    <main className="min-h-screen flex flex-col px-4 pt-16 pb-8 max-w-lg mx-auto w-full">
       {/* Header */}
       <div className="text-center mb-6">
-        <div className="text-4xl mb-2">🎯</div>
-        <h1 className="text-3xl font-black text-primary mb-1">Solo Mode</h1>
-        <p className="text-white/60">
-          Hey <span className="text-primary font-bold">{playerName}</span>! Pick a category to start.
+        <h1 className="font-display text-3xl text-primary mb-1" style={{ textShadow: '3px 3px 0 #F6B532' }}>Solo Practice</h1>
+        <p className="text-foreground/80">
+          Hey <span className="text-gold font-bold">{playerName}</span>! Pick a channel to start.
         </p>
       </div>
 
       {/* Category Selection */}
       <div className="flex-1">
-        <h2 className="text-lg font-bold mb-4 text-center text-white/80">
-          Choose Your Challenge
-        </h2>
-        <div className="space-y-3 max-w-md mx-auto">
-          {GENRES.map((genre) => (
-            <button
-              key={genre.id}
-              onClick={() => handleCategorySelect(genre.id)}
-              disabled={isStarting}
-              className={`genre-card w-full text-left transition-all ${
-                selectedCategory === genre.id ? 'selected' : ''
-              } ${isStarting ? 'opacity-50 cursor-not-allowed' : ''}`}
-            >
-              <div className="flex items-center gap-3">
-                <span className="text-3xl">{genre.icon}</span>
-                <div className="flex-1">
-                  <h3 className="font-bold text-lg">{genre.name}</h3>
-                  <p className="text-white/50 text-sm">{genre.description}</p>
-                </div>
-                {selectedCategory === genre.id && isStarting && (
-                  <span className="animate-spin text-xl">⏳</span>
-                )}
-              </div>
-            </button>
-          ))}
-        </div>
+        <CategoryPicker selected={selectedCategory} onSelect={handleCategorySelect} disabled={isStarting} />
+        {isStarting && selectedCategory && (
+          <p className="text-center text-gold font-bold mt-4" role="status">
+            Starting {getGenre(selectedCategory)?.name}...
+          </p>
+        )}
       </div>
 
       {/* Back Button */}
@@ -136,7 +117,7 @@ export default function SoloPage() {
           <div className="text-center">
             <div
               key={state.countdown}
-              className="text-[12rem] font-black text-primary animate-countdown mb-4 drop-shadow-[0_0_30px_rgba(233,69,96,0.5)]"
+              className="font-display text-[12rem] text-gold animate-countdown mb-4 drop-shadow-[0_0_30px_rgba(246,181,50,0.5)]"
             >
               {state.countdown}
             </div>

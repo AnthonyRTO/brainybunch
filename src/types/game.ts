@@ -60,10 +60,6 @@ export type Genre =
   | 'reality_tv'
   | 'teen_slang'
   | 'greek_mythology'
-  | 'cyprus_knowledge'
-  | 'canadian_history'
-  | 'skiing_knowledge'
-  | 'antigua_facts'
   | 'world_cup_soccer'
   | 'mix_it_up';
 
@@ -210,38 +206,6 @@ export const GENRES: GenreOption[] = [
     name: 'Greek Mythology',
     icon: '⚡',
     description: 'Gods, heroes, and ancient legends!',
-    apiCategory: null,
-    useCustomQuestions: true,
-  },
-  {
-    id: 'cyprus_knowledge',
-    name: 'Cyprus Knowledge',
-    icon: '🇨🇾',
-    description: 'The beautiful island of Aphrodite!',
-    apiCategory: null,
-    useCustomQuestions: true,
-  },
-  {
-    id: 'canadian_history',
-    name: 'Canadian History',
-    icon: '🍁',
-    description: 'From Confederation to today, eh!',
-    apiCategory: null,
-    useCustomQuestions: true,
-  },
-  {
-    id: 'skiing_knowledge',
-    name: 'Skiing Knowledge',
-    icon: '⛷️',
-    description: 'Only things a skier would know!',
-    apiCategory: null,
-    useCustomQuestions: true,
-  },
-  {
-    id: 'antigua_facts',
-    name: 'Antigua Facts',
-    icon: '🏝️',
-    description: 'Interesting facts about beautiful Antigua!',
     apiCategory: null,
     useCustomQuestions: true,
   },

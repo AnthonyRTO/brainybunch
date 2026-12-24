@@ -3,10 +3,43 @@
 import { Suspense, useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useGame } from '@/context/GameContext';
+import { useMusic } from '@/context/MusicContext';
+
+const TIMER_SECONDS = 15;
+// Each answer has a colour AND a shape, so it reads without colour vision.
+const ANSWER_SHAPES = [
+  'M12 3l10 18H2z',
+  'M12 2a10 10 0 1 0 0 20a10 10 0 0 0 0-20z',
+  'M3 3h18v18H3z',
+  'M12 1l11 11l-11 11L1 12z',
+];
+
+function TimerRing({ timeLeft, done }: { timeLeft: number; done: boolean }) {
+  const r = 26;
+  const c = 2 * Math.PI * r;
+  const frac = done ? 1 : Math.max(0, timeLeft) / TIMER_SECONDS;
+  const color = done || timeLeft > 10 ? '#8DBF5E' : timeLeft > 5 ? '#F6B532' : '#F26B2A';
+  return (
+    <div role="timer" aria-label={done ? 'Round over' : `${timeLeft} seconds left`} className="relative w-16 h-16 shrink-0">
+      <svg aria-hidden="true" width="64" height="64" viewBox="0 0 64 64" className="-rotate-90">
+        <circle cx="32" cy="32" r={r} fill="none" stroke="rgba(251,235,208,0.15)" strokeWidth="6" />
+        <circle
+          cx="32" cy="32" r={r} fill="none" stroke={color} strokeWidth="6" strokeLinecap="round"
+          strokeDasharray={c} strokeDashoffset={c * (1 - frac)}
+          style={{ transition: 'stroke-dashoffset 1s linear, stroke 0.3s' }}
+        />
+      </svg>
+      <span className={`absolute inset-0 flex items-center justify-center font-display text-xl ${!done && timeLeft <= 5 ? 'animate-pulse' : ''}`}>
+        {done ? '✓' : timeLeft}
+      </span>
+    </div>
+  );
+}
 
 function GameContent() {
   const router = useRouter();
   const { state, submitAnswer, getMyTeam } = useGame();
+  const { setDucked } = useMusic();
   const [timeLeft, setTimeLeft] = useState(15);
   const [showStreakBonus, setShowStreakBonus] = useState(false);
   const [showHalftime, setShowHalftime] = useState(false);
@@ -31,6 +64,12 @@ function GameContent() {
   const sortedPlayers = room?.players
     ? [...room.players].sort((a, b) => (b.score || 0) - (a.score || 0))
     : [];
+
+  // Keep the theme music low under questions so players can think.
+  useEffect(() => {
+    setDucked(true);
+    return () => setDucked(false);
+  }, [setDucked]);
 
   // Timer countdown
   useEffect(() => {
@@ -122,11 +161,6 @@ function GameContent() {
     return 'opacity-50';
   };
 
-  const getTimerColor = () => {
-    if (timeLeft > 10) return 'text-success';
-    if (timeLeft > 5) return 'text-warning';
-    return 'text-primary animate-pulse';
-  };
 
   if (!room) {
     return (
@@ -152,7 +186,7 @@ function GameContent() {
         {/* Halftime Badge */}
         <div className="text-center mb-8 animate-bounce-in">
           <div className="text-6xl mb-4">⏸️</div>
-          <h1 className="text-4xl font-black text-warning mb-2">HALFTIME!</h1>
+          <h1 className="font-display text-4xl text-gold mb-2">HALFTIME!</h1>
           <p className="text-white/60">Round {currentRound - 1} of {totalRounds} complete</p>
         </div>
 
@@ -204,7 +238,7 @@ function GameContent() {
               <div className="grid grid-cols-2 gap-4">
                 {/* Red Team */}
                 <div className={`card text-center ${halftimeLeader === 'red' ? 'border-team-red bg-team-red/10 scale-105' : ''}`}>
-                  <div className="text-xs text-white/50 uppercase mb-1">Team Red</div>
+                  <div className="text-xs text-white/50 uppercase mb-1">Team Sunset</div>
                   <div className="text-4xl font-black text-team-red mb-2">
                     {Math.floor(teamScores.red)}
                   </div>
@@ -220,7 +254,7 @@ function GameContent() {
 
                 {/* Blue Team */}
                 <div className={`card text-center ${halftimeLeader === 'blue' ? 'border-team-blue bg-team-blue/10 scale-105' : ''}`}>
-                  <div className="text-xs text-white/50 uppercase mb-1">Team Blue</div>
+                  <div className="text-xs text-white/50 uppercase mb-1">Team Teal</div>
                   <div className="text-4xl font-black text-team-blue mb-2">
                     {Math.floor(teamScores.blue)}
                   </div>
@@ -263,7 +297,7 @@ function GameContent() {
   }
 
   return (
-    <main className="min-h-screen flex flex-col px-4 py-4 pb-6">
+    <main className="min-h-screen flex flex-col px-4 pt-16 pb-6 max-w-lg mx-auto w-full">
       {/* Header with scores */}
       <div className="flex items-center justify-between mb-4">
         {isSoloMode ? (
@@ -276,12 +310,7 @@ function GameContent() {
             </div>
 
             <div className="text-center">
-              <div className={`text-3xl font-black ${getTimerColor()}`}>
-                {state.showResult ? '✓' : timeLeft}
-              </div>
-              <div className="text-white/30 text-xs">
-                Round {currentRound}/{totalRounds}
-              </div>
+              <TimerRing timeLeft={timeLeft} done={state.showResult} />
             </div>
 
             <div className="w-16" /> {/* Spacer for balance */}
@@ -303,12 +332,7 @@ function GameContent() {
             </div>
 
             <div className="text-center">
-              <div className={`text-3xl font-black ${getTimerColor()}`}>
-                {state.showResult ? '✓' : timeLeft}
-              </div>
-              <div className="text-white/30 text-xs">
-                Round {currentRound}/{totalRounds}
-              </div>
+              <TimerRing timeLeft={timeLeft} done={state.showResult} />
             </div>
 
             <div className="flex items-center gap-1">
@@ -324,40 +348,34 @@ function GameContent() {
             </div>
           </>
         ) : (
-          // Team mode: show team scores
-          <>
-            <div className="flex items-center gap-2">
-              <span className="score-badge team-red">
-                {Math.floor(teamScores.red)}
-              </span>
-              {streaks.red >= 3 && <span className="text-xs">🔥</span>}
-            </div>
-
-            <div className="text-center">
-              <div className={`text-3xl font-black ${getTimerColor()}`}>
-                {state.showResult ? '✓' : timeLeft}
+          // Team mode: tug-of-war score bar + timer
+          <div className="flex-1 flex items-center gap-3">
+            <div className="flex-1 flex flex-col gap-1.5">
+              <div className="flex justify-between text-xs font-bold">
+                <span className="text-[#F79A63]">Sunset · {Math.floor(teamScores.red)}{streaks.red >= 3 && ' 🔥'}</span>
+                <span className="text-[#4FD1C1]">{streaks.blue >= 3 && '🔥 '}{Math.floor(teamScores.blue)} · Teal</span>
               </div>
-              <div className="text-white/30 text-xs">
-                Round {currentRound}/{totalRounds}
+              <div aria-hidden="true" className="flex h-3.5 rounded-full overflow-hidden bg-team-blue">
+                <div
+                  className="bg-team-red border-r-[3px] border-foreground transition-[width] duration-700"
+                  style={{ width: `${teamScores.red + teamScores.blue > 0 ? Math.min(92, Math.max(8, (teamScores.red / (teamScores.red + teamScores.blue)) * 100)) : 50}%` }}
+                />
               </div>
             </div>
-
-            <div className="flex items-center gap-2">
-              {streaks.blue >= 3 && <span className="text-xs">🔥</span>}
-              <span className="score-badge team-blue">
-                {Math.floor(teamScores.blue)}
-              </span>
-            </div>
-          </>
+            <TimerRing timeLeft={timeLeft} done={state.showResult} />
+          </div>
         )}
       </div>
 
-      {/* Progress bar */}
-      <div className="progress-bar mb-4">
-        <div
-          className="progress-bar-fill"
-          style={{ width: `${(currentRound / totalRounds) * 100}%` }}
-        />
+      {/* Round counter + progress */}
+      <div className="flex items-center gap-3 mb-4">
+        <span className="font-display text-sm shrink-0">Q {currentRound} / {totalRounds}</span>
+        <div className="progress-bar flex-1">
+          <div
+            className="progress-bar-fill"
+            style={{ width: `${(currentRound / totalRounds) * 100}%` }}
+          />
+        </div>
       </div>
 
       {/* Answer Progress Indicator */}
@@ -372,7 +390,7 @@ function GameContent() {
       {/* Question Card */}
       <div className="card mb-6 animate-slide-up">
         <div className="flex items-center justify-between mb-2">
-          <span className="text-xs text-primary font-medium uppercase">
+          <span className="text-xs px-2.5 py-0.5 rounded-full bg-gold text-background font-bold">
             {currentQuestion.category}
           </span>
           <span className={`text-xs px-2 py-1 rounded-full ${
@@ -385,26 +403,24 @@ function GameContent() {
             {currentQuestion.difficulty}
           </span>
         </div>
-        <h2 className="text-xl font-bold leading-relaxed">
+        <h2 className="text-[22px] font-bold leading-snug">
           {currentQuestion.question}
         </h2>
       </div>
 
       {/* Answer Options */}
-      <div className="space-y-3 flex-1">
+      <div className="grid grid-cols-2 gap-3">
         {currentQuestion.allAnswers.map((answer, index) => (
           <button
             key={`${currentQuestion.id}-${index}`}
             onClick={() => handleAnswer(answer)}
             disabled={!!state.selectedAnswer}
-            className={`answer-btn ${getAnswerClass(answer)}`}
+            className={`answer-btn answer-${index % 4} flex flex-col items-start justify-between gap-2 ${getAnswerClass(answer)}`}
           >
-            <div className="flex items-center gap-3">
-              <span className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center font-bold text-sm">
-                {String.fromCharCode(65 + index)}
-              </span>
-              <span>{answer}</span>
-            </div>
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d={ANSWER_SHAPES[index % 4]} />
+            </svg>
+            <span className="leading-tight">{answer}</span>
           </button>
         ))}
       </div>
@@ -486,7 +502,7 @@ function GameContent() {
       {showStreakBonus && (
         <div className="fixed inset-0 flex items-center justify-center pointer-events-none z-50">
           <div className="text-4xl sm:text-6xl animate-bounce-in text-center">
-            🔥 STREAK BONUS! 🔥
+            <span className="font-display text-gold" style={{ textShadow: '4px 4px 0 #A8401A' }}>🔥 STREAK BONUS! 🔥</span>
           </div>
         </div>
       )}

@@ -3,7 +3,9 @@
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useGame } from '@/context/GameContext';
-import { GENRES, Genre } from '@/types/game';
+import { Genre } from '@/types/game';
+import CategoryPicker from '@/components/CategoryPicker';
+import { getGenre } from '@/lib/channels';
 
 function LobbyContent() {
   const router = useRouter();
@@ -95,17 +97,17 @@ function LobbyContent() {
   const blueTeam = room.teams.blue;
 
   return (
-    <main className="min-h-screen flex flex-col px-4 py-6 pb-24">
+    <main className="min-h-screen flex flex-col px-4 pt-16 pb-40 max-w-lg mx-auto w-full">
       {/* Header */}
       <div className="text-center mb-6">
-        <h1 className="text-3xl font-black text-primary mb-1">Brainy Bunch</h1>
-        <p className="text-white/40 text-sm">Game Lobby</p>
+        <h1 className="font-display text-3xl text-primary mb-1" style={{ textShadow: '3px 3px 0 #F6B532' }}>Brainy Bunch</h1>
+        <p className="text-foreground/70 text-sm">Green room: waiting for the show to start</p>
       </div>
 
       {/* Game Code Display */}
       <div className="card text-center mb-6 animate-slide-up">
         <p className="text-white/50 text-sm mb-2">Share this code with friends:</p>
-        <div className="text-4xl font-black tracking-widest text-primary animate-pulse-glow inline-block px-6 py-2 rounded-xl bg-primary/10">
+        <div className="font-display text-4xl tracking-widest text-gold animate-pulse-glow inline-block px-6 py-2 rounded-xl border-2 border-gold bg-black/20">
           {room.code}
         </div>
         <button
@@ -129,7 +131,7 @@ function LobbyContent() {
         <div className="card border-team-red/30 bg-team-red/5">
           <div className="flex items-center gap-2 mb-3">
             <div className="w-3 h-3 rounded-full bg-team-red"></div>
-            <h3 className="font-bold text-team-red">Team Red</h3>
+            <h3 className="font-display text-team-red">Team Sunset</h3>
             <span className="text-white/30 text-xs ml-auto">{redTeam.length}/4</span>
           </div>
           <div className="space-y-2">
@@ -164,7 +166,7 @@ function LobbyContent() {
         <div className="card border-team-blue/30 bg-team-blue/5">
           <div className="flex items-center gap-2 mb-3">
             <div className="w-3 h-3 rounded-full bg-team-blue"></div>
-            <h3 className="font-bold text-team-blue">Team Blue</h3>
+            <h3 className="font-display text-team-blue">Team Teal</h3>
             <span className="text-white/30 text-xs ml-auto">{blueTeam.length}/4</span>
           </div>
           <div className="space-y-2">
@@ -199,7 +201,7 @@ function LobbyContent() {
       {/* Mode Selection (Host only) */}
       {amHost && (
         <>
-          <h2 className="text-lg font-bold mb-3 text-center">
+          <h2 className="font-display text-lg mb-3 text-center">
             Game Mode
           </h2>
           <div className="grid grid-cols-2 gap-3 mb-6">
@@ -213,7 +215,7 @@ function LobbyContent() {
             >
               <div className="text-2xl mb-1">👥</div>
               <h3 className="font-bold text-sm">Team Mode</h3>
-              <p className="text-white/50 text-xs">Red vs Blue</p>
+              <p className="text-white/50 text-xs">Sunset vs Teal</p>
             </button>
             <button
               onClick={() => handleModeSelect('individual')}
@@ -234,25 +236,11 @@ function LobbyContent() {
       {/* Genre Selection (Host only) */}
       {amHost && (
         <>
-          <h2 className="text-lg font-bold mb-3 text-center">
-            Choose a Category
+          <h2 className="font-display text-xl mb-3 text-center">
+            Pick a Channel
           </h2>
-          <div className="space-y-2 mb-6">
-            {GENRES.map((genre) => (
-              <button
-                key={genre.id}
-                onClick={() => handleGenreSelect(genre.id)}
-                className={`genre-card w-full text-left ${selectedGenre === genre.id ? 'selected' : ''}`}
-              >
-                <div className="flex items-center gap-3">
-                  <span className="text-2xl">{genre.icon}</span>
-                  <div>
-                    <h3 className="font-bold">{genre.name}</h3>
-                    <p className="text-white/50 text-xs">{genre.description}</p>
-                  </div>
-                </div>
-              </button>
-            ))}
+          <div className="mb-6">
+            <CategoryPicker selected={selectedGenre} onSelect={handleGenreSelect} disabled={isStarting} />
           </div>
         </>
       )}
@@ -264,7 +252,7 @@ function LobbyContent() {
           <h2 className="text-xl font-bold mb-2">
             {room.mode === 'individual'
               ? 'Free for All Mode'
-              : `You're on Team ${myTeam === 'red' ? 'Red 🔴' : 'Blue 🔵'}`
+              : `You're on Team ${myTeam === 'red' ? 'Sunset' : 'Teal'}`
             }
           </h2>
           <p className="text-white/50 text-sm mb-4">
@@ -280,7 +268,7 @@ function LobbyContent() {
             )}
             {room.genre && (
               <p className="text-white/70 text-sm">
-                Category: <span className="text-primary font-bold">{GENRES.find(g => g.id === room.genre)?.name || room.genre}</span>
+                Category: <span className="text-primary font-bold">{getGenre(room.genre)?.name || room.genre}</span>
               </p>
             )}
           </div>
@@ -304,11 +292,16 @@ function LobbyContent() {
 
       {/* Start Button (Host only) */}
       {amHost && (
-        <div className="fixed bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-background to-transparent">
+        <div className="fixed bottom-0 left-0 right-0 p-4 bg-accent/95 border-t border-foreground/10 backdrop-blur">
+          {selectedGenre && (
+            <p className="text-center text-sm mb-2 text-foreground/80">
+              Tonight&apos;s channel: <span className="font-bold text-gold">{getGenre(selectedGenre)?.name}</span>
+            </p>
+          )}
           <button
             onClick={handleStartGame}
             disabled={!selectedGenre || isStarting || room.players.length < 2}
-            className="btn-primary w-full text-xl py-5 flex items-center justify-center gap-2"
+            className="btn-primary w-full text-xl py-4 flex items-center justify-center gap-2"
           >
             {isStarting ? (
               <>
@@ -319,9 +312,7 @@ function LobbyContent() {
                 👥 Need at least 2 players
               </>
             ) : (
-              <>
-                🎮 Start Game
-              </>
+              <>Start the Show</>
             )}
           </button>
         </div>
@@ -333,7 +324,7 @@ function LobbyContent() {
           <div className="text-center">
             <div
               key={state.countdown}
-              className="text-[12rem] font-black text-primary animate-countdown mb-4 drop-shadow-[0_0_30px_rgba(233,69,96,0.5)]"
+              className="font-display text-[12rem] text-gold animate-countdown mb-4 drop-shadow-[0_0_30px_rgba(246,181,50,0.5)]"
             >
               {state.countdown}
             </div>

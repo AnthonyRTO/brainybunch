@@ -187,7 +187,7 @@ export const HOLIDAY_MOVIES_QUESTIONS: Question[] = [
   createQuestion('holiday-7', "In 'Die Hard', what building does the action take place in?", 'Nakatomi Plaza', ['Trump Tower', 'Empire State Building', 'Willis Tower'], 'Holiday Movies'),
   createQuestion('holiday-8', "What is the name of the angel in 'It\'s a Wonderful Life'?", 'Clarence', ['Gabriel', 'Michael', 'Raphael'], 'Holiday Movies'),
   createQuestion('holiday-9', "In 'The Santa Clause', what happens when Scott Calvin puts on the suit?", 'He becomes Santa', ['He gets superpowers', 'He shrinks', 'He can fly'], 'Holiday Movies', 'easy'),
-  createQuestion('holiday-10', "What Christmas movie features the song 'White Christmas'?", 'White Christmas', ['Holiday Inn', 'It\'s a Wonderful Life', 'Miracle on 34th Street'], 'Holiday Movies'),
+  createQuestion('holiday-10', "Which 1942 film introduced the song 'White Christmas'?", 'Holiday Inn', ['White Christmas', "It's a Wonderful Life", 'Miracle on 34th Street'], 'Holiday Movies'),
   createQuestion('holiday-11', "In 'Home Alone 2', where does Kevin end up?", 'New York City', ['Chicago', 'Los Angeles', 'Miami'], 'Holiday Movies', 'easy'),
   createQuestion('holiday-12', "What does Buddy the Elf put on his spaghetti?", 'Maple syrup', ['Chocolate sauce', 'Whipped cream', 'Honey'], 'Holiday Movies'),
   createQuestion('holiday-13', "In 'A Christmas Carol', what is Scrooge's first name?", 'Ebenezer', ['Edward', 'Edgar', 'Edmund'], 'Holiday Movies'),
@@ -683,15 +683,6 @@ export function getQuestionsForGenre(genre: Genre): Question[] {
     case 'reality_tv':
       questions = [...REALITY_TV_QUESTIONS];
       break;
-    case 'canadian_history':
-      questions = [...CANADIAN_HISTORY_QUESTIONS];
-      break;
-    case 'skiing_knowledge':
-      questions = [...SKIING_KNOWLEDGE_QUESTIONS];
-      break;
-    case 'antigua_facts':
-      questions = [...ANTIGUA_FACTS_QUESTIONS];
-      break;
     case 'world_cup_soccer':
       return shuffleArray([...WORLD_CUP_SOCCER_QUESTIONS]).slice(0, 25);
     case 'mix_it_up':
@@ -711,9 +702,6 @@ export function getQuestionsForGenre(genre: Genre): Question[] {
         ...shuffleArray(WORLD_GEOGRAPHY_QUESTIONS).slice(0, 1),
         ...shuffleArray(FAMILY_SITCOMS_QUESTIONS).slice(0, 1),
         ...shuffleArray(REALITY_TV_QUESTIONS).slice(0, 1),
-        ...shuffleArray(CANADIAN_HISTORY_QUESTIONS).slice(0, 1),
-        ...shuffleArray(SKIING_KNOWLEDGE_QUESTIONS).slice(0, 1),
-        ...shuffleArray(ANTIGUA_FACTS_QUESTIONS).slice(0, 1),
         ...shuffleArray(WORLD_CUP_SOCCER_QUESTIONS).slice(0, 1),
       ];
       questions = shuffleArray(all);
