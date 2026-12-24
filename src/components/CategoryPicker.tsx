@@ -22,6 +22,7 @@ const ICONS: Record<Genre, string> = {
   teen_slang: 'M4 5h16v11H9l-5 4z M8 10h.01 M12 10h.01 M16 10h.01',
   greek_mythology: 'M13 2L4 14h7l-1 8l9-12h-7z',
   world_cup_soccer: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18 M12 8l3.8 2.8-1.5 4.4H9.7L8.2 10.8z',
+  travel_hotspots: 'M4 8h16v12H4z M9 8V5h6v3 M4 13h16 M8 20v1 M16 20v1',
   mix_it_up: 'M4 4h16v16H4z M8.5 8.5h.01 M15.5 15.5h.01 M15.5 8.5h.01 M8.5 15.5h.01 M12 12h.01',
 };
 

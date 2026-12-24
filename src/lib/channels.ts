@@ -41,11 +41,11 @@ export function getChannels(date = new Date()): Channel[] {
       ],
     },
     {
-      id: 'brain',
-      name: 'Brain Busters',
-      subtitle: 'For the know-it-alls',
+      id: 'passport',
+      name: 'Passport',
+      subtitle: 'Around the world',
       color: '#2BA89A',
-      genres: ['world_geography', 'greek_mythology'],
+      genres: ['travel_hotspots', 'world_geography'],
     },
     {
       id: 'gameday',
@@ -59,7 +59,7 @@ export function getChannels(date = new Date()): Channel[] {
       name: 'Grab Bag',
       subtitle: 'A little of everything',
       color: '#B59BE3',
-      genres: ['mix_it_up', 'food_drinks', 'teen_slang'],
+      genres: ['mix_it_up', 'food_drinks', 'teen_slang', 'greek_mythology'],
     },
   ];
   if (holiday) {

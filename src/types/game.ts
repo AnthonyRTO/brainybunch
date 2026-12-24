@@ -61,6 +61,7 @@ export type Genre =
   | 'teen_slang'
   | 'greek_mythology'
   | 'world_cup_soccer'
+  | 'travel_hotspots'
   | 'mix_it_up';
 
 export interface GenreOption {
@@ -206,6 +207,14 @@ export const GENRES: GenreOption[] = [
     name: 'Greek Mythology',
     icon: '⚡',
     description: 'Gods, heroes, and ancient legends!',
+    apiCategory: null,
+    useCustomQuestions: true,
+  },
+  {
+    id: 'travel_hotspots',
+    name: 'Travel Hotspots',
+    icon: '✈️',
+    description: 'Bucket-list cities, beaches & wonders of the world!',
     apiCategory: null,
     useCustomQuestions: true,
   },

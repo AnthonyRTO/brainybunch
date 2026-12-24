@@ -25,6 +25,8 @@ interface MusicContextValue {
   playing: boolean;
   toggle: () => void;
   setDucked: (ducked: boolean) => void;
+  /** A short cartoon "boop" for tapping a logo face (silent when music is off). */
+  blip: (n: number) => void;
 }
 
 const MusicContext = createContext<MusicContextValue | null>(null);
@@ -95,6 +97,29 @@ class ThemeEngine {
       this.master.gain.setValueAtTime(Math.max(this.master.gain.value, 0.0001), now);
       this.master.gain.exponentialRampToValueAtTime(v, now + 0.6);
     }
+  }
+
+  blip(n: number) {
+    const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AC) return;
+    if (!this.ctx) this.ctx = new AC();
+    const ctx = this.ctx;
+    void ctx.resume();
+    // A-minor pentatonic, one note per face.
+    const scale = [69, 72, 74, 76, 79, 81, 84, 86, 88];
+    const t = ctx.currentTime + 0.01;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'square';
+    o.frequency.setValueAtTime(midiToHz(scale[n % scale.length] - 12), t);
+    o.frequency.exponentialRampToValueAtTime(midiToHz(scale[n % scale.length]), t + 0.06);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.09, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    o.connect(g);
+    g.connect(ctx.destination);
+    o.start(t);
+    o.stop(t + 0.25);
   }
 
   dispose() {
@@ -247,8 +272,12 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
     getEngine().setVolume(ducked ? DUCKED_VOLUME : FULL_VOLUME);
   }, []);
 
+  const blip = useCallback((n: number) => {
+    if (enabledRef.current) getEngine().blip(n);
+  }, []);
+
   return (
-    <MusicContext.Provider value={{ enabled, playing, toggle, setDucked }}>
+    <MusicContext.Provider value={{ enabled, playing, toggle, setDucked, blip }}>
       {children}
     </MusicContext.Provider>
   );

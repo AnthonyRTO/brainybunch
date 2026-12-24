@@ -2,8 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import Image from 'next/image';
 import { useGame } from '@/context/GameContext';
+import IntroSplash from '@/components/IntroSplash';
+import LiveLogo from '@/components/LiveLogo';
 
 // Connection indicator component
 function ConnectionStatus({ isConnected }: { isConnected: boolean }) {
@@ -145,6 +146,7 @@ export default function Home() {
 
   return (
     <main className="min-h-screen flex flex-col items-center px-5 pt-16 pb-8 max-w-md mx-auto w-full">
+      <IntroSplash />
       <ConnectionStatus isConnected={state.isConnected} />
 
       <p className="text-xs font-bold tracking-[0.12em] uppercase text-gold mb-3">{SEASON_LABEL[season]}</p>
@@ -157,12 +159,8 @@ export default function Home() {
         <div aria-hidden="true" className="absolute bottom-2 left-5 right-5 flex justify-between">
           {BULBS.map((_, i) => <span key={i} className="bulb" />)}
         </div>
-        <div className="relative w-36 h-36 sm:w-44 sm:h-44 rounded-[22px] overflow-hidden border-[3px] border-foreground">
-          <Image src="/brainy-bunch-logo.jpg" alt="Brainy Bunch logo" fill className="object-cover" priority />
-        </div>
-        <h1 className="font-display text-3xl sm:text-4xl text-primary leading-none" style={{ textShadow: '3px 3px 0 #F6B532' }}>
-          Brainy Bunch
-        </h1>
+        <h1 className="sr-only">Brainy Bunch</h1>
+        <LiveLogo mode="idle" width="min(72vw, 260px)" />
         <p className="text-base font-medium">Who&apos;s the smartest in the bunch?</p>
       </div>
 
@@ -294,7 +292,7 @@ export default function Home() {
           {[
             ['Host sets the stage', 'One person hosts and gets a code to share.', '#F6B532'],
             ['Everyone joins', 'Players enter the code and land on Team Sunset or Team Teal.', '#F26B2A'],
-            ['Pick a channel', 'Music, movies, holiday specials, brain busters and more.', '#F0718C'],
+            ['Pick a channel', 'Music, movies, holiday specials, world travel and more.', '#F0718C'],
             ['Race to answer', '20 questions, 15 seconds each. Fast answers and streaks score extra.', '#2BA89A'],
           ].map(([title, body, color], i) => (
             <li key={title} className="flex items-start gap-3 rounded-2xl bg-secondary p-3">
