@@ -139,10 +139,32 @@ interface GameContextType {
 
 const GameContext = createContext<GameContextType | null>(null);
 
+// Which room and seat this tab holds, so it can rejoin after a dropped connection.
+const SESSION_KEY = 'brainybunch_session';
+type Session = { roomCode: string; playerId: string };
+function readSession(): Session | null {
+  try {
+    const raw = sessionStorage.getItem(SESSION_KEY);
+    return raw ? (JSON.parse(raw) as Session) : null;
+  } catch {
+    return null;
+  }
+}
+function saveSession(roomCode: string, playerId: string) {
+  sessionStorage.setItem(SESSION_KEY, JSON.stringify({ roomCode, playerId }));
+}
+function clearSession() {
+  sessionStorage.removeItem(SESSION_KEY);
+}
+
 export function GameProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(gameReducer, initialState);
   const socketRef = useRef<Socket | null>(null);
   const playerNameRef = useRef<string | null>(null);
+  const questionIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    questionIdRef.current = state.currentQuestion?.id ?? null;
+  }, [state.currentQuestion]);
 
   // Setup socket connection and event listeners
   useEffect(() => {
@@ -151,18 +173,39 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
     socket.on('connect', () => {
       dispatch({ type: 'SET_CONNECTED', payload: true });
+      // Back after a dropped connection or a page reload: reclaim our seat.
+      const session = readSession();
+      if (session) socket.emit('rejoin-room', session);
     });
+
+    socket.on('room-rejoined', ({ room, playerId, question }) => {
+      dispatch({ type: 'SET_PLAYER_INFO', payload: { playerId, playerName: playerNameRef.current || localStorage.getItem('brainybunch_name') || '' } });
+      dispatch({ type: 'SET_ROOM', payload: room });
+      if (question && question.id !== questionIdRef.current) dispatch({ type: 'SET_QUESTION', payload: question });
+    });
+
+    socket.on('rejoin-failed', () => {
+      clearSession();
+    });
+
+    // Coming back to the tab: reconnect straight away instead of waiting for the retry timer.
+    const onVisible = () => {
+      if (!document.hidden && !socket.connected) socket.connect();
+    };
+    document.addEventListener('visibilitychange', onVisible);
 
     socket.on('disconnect', () => {
       dispatch({ type: 'SET_CONNECTED', payload: false });
     });
 
     socket.on('room-created', ({ room, playerId }) => {
+      saveSession(room.code, playerId);
       dispatch({ type: 'SET_PLAYER_INFO', payload: { playerId, playerName: playerNameRef.current || '' } });
       dispatch({ type: 'SET_ROOM', payload: room });
     });
 
     socket.on('room-joined', ({ room, playerId }) => {
+      saveSession(room.code, playerId);
       dispatch({ type: 'SET_PLAYER_INFO', payload: { playerId, playerName: playerNameRef.current || '' } });
       dispatch({ type: 'SET_ROOM', payload: room });
     });
@@ -220,9 +263,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
     });
 
     return () => {
+      document.removeEventListener('visibilitychange', onVisible);
       disconnectSocket();
     };
   }, []);
+
 
   const createRoom = useCallback((playerName: string) => {
     playerNameRef.current = playerName;
@@ -263,6 +308,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
   }, [state.room, state.questionStartTime, state.selectedAnswer]);
 
   const leaveRoom = useCallback(() => {
+    const session = readSession();
+    if (session) getSocket().emit('leave-room', { roomCode: session.roomCode });
+    clearSession();
     disconnectSocket();
     dispatch({ type: 'RESET' });
     // Reconnect for next game

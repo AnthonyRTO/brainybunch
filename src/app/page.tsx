@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useGame } from '@/context/GameContext';
 import IntroSplash from '@/components/IntroSplash';
 import LiveLogo from '@/components/LiveLogo';
+import TrailerButton from '@/components/TrailerButton';
 
 // Connection indicator component
 function ConnectionStatus({ isConnected }: { isConnected: boolean }) {
@@ -162,6 +163,7 @@ export default function Home() {
         <h1 className="sr-only">Brainy Bunch</h1>
         <LiveLogo mode="idle" width="min(72vw, 260px)" />
         <p className="text-base font-medium">Who&apos;s the smartest in the bunch?</p>
+        <TrailerButton />
       </div>
 
       {/* Step 1: Enter Name */}
@@ -292,7 +294,7 @@ export default function Home() {
           {[
             ['Host sets the stage', 'One person hosts and gets a code to share.', '#F6B532'],
             ['Everyone joins', 'Players enter the code and land on Team Sunset or Team Teal.', '#F26B2A'],
-            ['Pick a channel', 'Music, movies, holiday specials, world travel and more.', '#F0718C'],
+            ['Pick a channel', '80s hits, movies, holiday specials, world travel and more.', '#F0718C'],
             ['Race to answer', '20 questions, 15 seconds each. Fast answers and streaks score extra.', '#2BA89A'],
           ].map(([title, body, color], i) => (
             <li key={title} className="flex items-start gap-3 rounded-2xl bg-secondary p-3">

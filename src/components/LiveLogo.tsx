@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useMusic } from '@/context/MusicContext';
 
 // The Brainy Bunch logo rebuilt from its pieces (public/intro), so each face
 // can move on its own.
@@ -28,11 +27,9 @@ interface Props {
 }
 
 export default function LiveLogo({ mode, className = '', width = '240px' }: Props) {
-  const { blip } = useMusic();
   const [bouncing, setBouncing] = useState<number | null>(null);
 
   const bounce = (i: number) => {
-    blip(i);
     setBouncing(null);
     requestAnimationFrame(() => setBouncing(i));
   };

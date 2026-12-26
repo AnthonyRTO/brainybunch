@@ -3,7 +3,6 @@
 import { Suspense, useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useGame } from '@/context/GameContext';
-import { useMusic } from '@/context/MusicContext';
 
 const TIMER_SECONDS = 15;
 // Each answer has a colour AND a shape, so it reads without colour vision.
@@ -39,7 +38,6 @@ function TimerRing({ timeLeft, done }: { timeLeft: number; done: boolean }) {
 function GameContent() {
   const router = useRouter();
   const { state, submitAnswer, getMyTeam } = useGame();
-  const { setDucked } = useMusic();
   const [timeLeft, setTimeLeft] = useState(15);
   const [showStreakBonus, setShowStreakBonus] = useState(false);
   const [showHalftime, setShowHalftime] = useState(false);
@@ -64,12 +62,6 @@ function GameContent() {
   const sortedPlayers = room?.players
     ? [...room.players].sort((a, b) => (b.score || 0) - (a.score || 0))
     : [];
-
-  // Keep the theme music low under questions so players can think.
-  useEffect(() => {
-    setDucked(true);
-    return () => setDucked(false);
-  }, [setDucked]);
 
   // Timer countdown
   useEffect(() => {
